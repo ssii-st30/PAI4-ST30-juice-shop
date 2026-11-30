@@ -8,7 +8,7 @@ Ficheros propios: `.github/workflows/_dast.yml`, `.github/actions/defectdojo-imp
 
 ## 1. Despliegue de DefectDojo
 
-- **Herramienta:** DefectDojo (open source), versión **[COMPLETAR: versión exacta, pie de página o `docker compose images`]** de la rama 3.x. En la 3.x, *Product* pasa a llamarse **Asset** y *Product Type* pasa a llamarse **Organization** en la interfaz, pero la API v2 conserva los nombres antiguos (`/api/v2/products/`, `product_name`), así que la acción no tuvo que cambiar.
+- **Herramienta:** DefectDojo (open source), versión **3.5.103** de la rama 3.x. En la 3.x, *Product* pasa a llamarse **Asset** y *Product Type* pasa a llamarse **Organization** en la interfaz, pero la API v2 conserva los nombres antiguos (`/api/v2/products/`, `product_name`), así que la acción no tuvo que cambiar.
 - **Por qué DefectDojo:** está recomendado en el enunciado, es gratuito y tiene parser para nuestras cinco herramientas. Además, su API v2 permite el envío automático desde el pipeline (objetivo 5) e incluye deduplicación y triaje.
 - **Dónde:** Kali Linux en VirtualBox, en el PC de C, con **Docker Compose** desde el repositorio oficial (`django-DefectDojo`). Servicios: nginx, uWSGI (Django), PostgreSQL, Valkey, Celery (worker y beat) e initializer. RAM de la VM: **12 GB**. Se subió tras el primer escaneo ZAP (ver problemas).
 - **Por qué en la Kali:** era la opción gratuita y la más rápida de montar. Las alternativas se descartaron: una VM en la nube consume crédito y DefectDojo necesita varios GB de RAM; un runner autoalojado está desaconsejado por GitHub en repositorios públicos; un DefectDojo efímero dentro del job pierde los datos y no permite triaje.
@@ -44,19 +44,21 @@ Acción compuesta (`.github/actions/defectdojo-import/action.yml` + `import.sh`)
 ## 4. DAST con ZAP (`_dast.yml`)
 
 - **Herramienta:** OWASP ZAP. Es gratuito, automatizable con Docker y con acciones oficiales de GitHub, y DefectDojo lo importa. Burp Community no permite automatizar escaneos, y Wapiti tiene menos soporte en DefectDojo.
-- **Aplicación:** Juice Shop levantada como **contenedor de servicio** del job y atacada en `localhost:3000` (uso responsable: solo nuestra instancia, dentro del runner). Imagen: ** `bkimminich/juice-shop` o `ghcr.io/ssii-st30/juice-shop:<sha>` si ya se cambió a la nuestra de GHCR]**.
+- **Aplicación:** nuestra imagen de GHCR, `ghcr.io/ssii-st30/juice-shop:<sha del commit>`, levantada como **contenedor de servicio** del job y analizada en `localhost:3000` (uso responsable: solo nuestra instancia, dentro del runner).
 - **Escaneo:** `zaproxy/action-baseline` (pasivo) con **AJAX spider** (`-j`, 3 minutos). Juice Shop es una SPA en Angular y el spider clásico apenas descubre rutas.
 - **Reglas como código:** `security/zap/rules.tsv` decide qué es aviso, fallo o se ignora (por ejemplo, 10096 *Timestamp Disclosure* = IGNORE, 40012/40018 XSS/SQLi = FAIL).
 - **Modo aviso:** `continue-on-error: true` en el paso de ZAP. Un paso de resumen publica la tabla High/Medium/Low en el *job summary* y emite warnings. El job sube el artifact **`report-zap`** (`zap-report.xml`, contrato 3.2) que lee el gate final de B, y lo envía a DefectDojo.
-- **Resultado:** en el pipeline, ZAP detectó **1 alerta High** (**[COMPLETAR: nombre de la alerta]**) más varias Medium/Low (CSP no definida, configuración cross-domain/CORS, cabeceras COEP/COOP…). El pipeline continuó, como corresponde al modo aviso (P21).
+- **Resultado:** en el pipeline, ZAP detectó **1 alerta High** (*Off-Site Redirect*) más varias Medium/Low (CSP no definida, configuración cross-domain/CORS, cabeceras COEP/COOP…). El pipeline continuó, como corresponde al modo aviso (P21).
 - En local, el baseline dio 0 High, 2 Medium, 4 Low y 3 Info (P11–P13).
 
-## 5. Triaje en DefectDojo (engagement `CI/CD master`)
+## 5. Triaje en DefectDojo
+
+Las decisiones se aplican sobre los hallazgos de `CI/CD master`. El falso positivo de *Timestamp Disclosure* se marcó en el hallazgo original (id 21, engagement `CI/CD feature/C-dast`, C06); el de master (221) es un duplicado suyo y hereda la decisión.
 
 | Decisión | Hallazgo | Justificación |
 |---|---|---|
 | **Falso positivo** | *Timestamp Disclosure - Unix* (ZAP, id 21; sus duplicados 221/830/1128) | Son constantes numéricas en los bundles JS minificados, no fechas del servidor. Regla también en IGNORE en `rules.tsv`. |
-| **Falso positivo** | *JWT token* (Trivy) en `frontend/src/app/app.guard.spec.ts` | Token de ejemplo de una prueba unitaria; los `*.spec.ts` no entran en el build de producción. |
+| **Falso positivo** | *JWT token* (Trivy, id 436) en `frontend/src/app/app.guard.spec.ts` (C06b) | Token de ejemplo de una prueba unitaria; los `*.spec.ts` no entran en el build de producción. |
 | **Verdadero positivo** (no FP) | *Image Without Digest* (KICS, `k8s/`) | El manifiesto referencia la imagen por etiqueta, no por digest. Se valoró como falso positivo y se descartó. |
 | **Verdadero positivo** | *Asymmetric Private Key* en `lib/insecurity.ts` (Trivy 439, 435) | Clave RSA real con la que Juice Shop firma los JWT; permite falsificar sesiones. Prioridad alta. Contrasta con el JWT del `.spec.ts`. |
 | **Riesgo aceptado** (3 meses) | *GHSA-5mrr-rgp6-x4gr marsdb 0.6.11* (Dependency-Check, 405) | Sin versión corregida publicada; dependencia funcional de Juice Shop; solo en el entorno de pruebas. Revisión en 3 meses o sustitución. |
