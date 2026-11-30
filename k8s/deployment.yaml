@@ -1,5 +1,4 @@
 # Despliegue de OWASP Juice Shop en Kubernetes (v2, endurecido tras el análisis de KICS)
-# Responsable: persona B
 # La imagen la construye y publica el job image-scan del pipeline en GHCR.
 apiVersion: apps/v1
 kind: Deployment

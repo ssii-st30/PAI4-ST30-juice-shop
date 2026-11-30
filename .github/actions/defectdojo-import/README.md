@@ -1,4 +1,4 @@
-# defectdojo-import (persona C)
+# defectdojo-import
 
 Acción compuesta que sube un informe a DefectDojo con la API v2 (`reimport-scan`, `auto_create_context`).
 Crea un engagement de tipo CI/CD por rama y envía rama, SHA del commit y número de ejecución.

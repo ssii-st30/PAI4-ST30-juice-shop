@@ -1,5 +1,4 @@
 # Espacio de nombres propio para la aplicación, con límites de recursos (v2)
-# Responsable: persona B
 apiVersion: v1
 kind: Namespace
 metadata:

@@ -1,5 +1,4 @@
 # Servicio que expone Juice Shop dentro del clúster (versión inicial, v1)
-# Responsable: persona B
 apiVersion: v1
 kind: Service
 metadata:

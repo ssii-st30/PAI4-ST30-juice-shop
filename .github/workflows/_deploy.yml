@@ -1,5 +1,4 @@
 # Despliegue (simulado en un clúster Kubernetes efímero)
-# Responsable: persona B
 # Solo se ejecuta si el quality gate final pasa (needs: security-gate en devsecops.yml).
 # Despliega EXACTAMENTE la imagen que ha pasado por todo el pipeline (etiqueta = sha del commit)
 # en un clúster kind que vive dentro del runner y desaparece al terminar: no hay producción real.

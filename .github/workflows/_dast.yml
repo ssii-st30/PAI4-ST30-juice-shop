@@ -1,7 +1,7 @@
-# DAST - Responsable: persona C
+# DAST
 # Juice Shop se levanta como contenedor de servicio y ZAP lo analiza en localhost (uso responsable:
 # solo escaneamos nuestra propia instancia dentro del runner).
-# MODO AVISO: los hallazgos no detienen el pipeline; quien bloquea es el gate final (persona B).
+# MODO AVISO: los hallazgos no detienen el pipeline; quien bloquea es el gate final.
 name: DAST
 
 on:

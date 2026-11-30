@@ -1,5 +1,4 @@
 # Quality gate final (BLOQUEANTE)
-# Responsable: persona B
 # Reúne los informes de todas las herramientas y detiene el pipeline si hay
 # algún hallazgo Critical o High, o si falta algún informe (fail-closed).
 # Si falla, avisa al equipo con un issue en GitHub (uno por rama, con un comentario por ejecución).
