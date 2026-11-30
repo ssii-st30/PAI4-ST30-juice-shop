@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quality gate final del pipeline DevSecOps de ST-30 (responsable: persona B).
+"""Quality gate final del pipeline DevSecOps de ST-30.
 
 Lee los informes de las cinco herramientas, traduce la severidad de cada una a
 una escala común (Critical, High, Medium, Low) y decide si el pipeline puede
@@ -27,7 +27,7 @@ from pathlib import Path
 
 LEVELS = ["Critical", "High", "Medium", "Low"]
 
-# Artifact (contrato, sección 3.2) -> fichero dentro del artifact
+# Artifact -> fichero dentro del artifact
 REPORTS = {
     "semgrep": ("report-semgrep", "semgrep.json"),
     "dependency-check": ("report-dependency-check", "dependency-check-report.xml"),

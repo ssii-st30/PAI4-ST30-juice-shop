@@ -1,10 +1,6 @@
 # Pipeline DevSecOps del Security Team ST-30 (PAI-4 SSII)
 # Orquestador: define cuándo se ejecuta el pipeline y en qué orden van las etapas.
-# Cada etapa es un workflow reutilizable (_*.yml) con un único responsable:
-#   A -> _build.yml, _sast-sca.yml
-#   B -> _iac-container.yml, _security-gate.yml, _deploy.yml
-#   C -> _dast.yml, .github/actions/defectdojo-import
-# Cualquier cambio en ESTE fichero se avisa antes al grupo (contrato, sección 3).
+# Cada etapa es un workflow reutilizable (_*.yml) que se llama desde aquí.
 name: DevSecOps
 
 on:
